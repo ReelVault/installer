@@ -147,7 +147,9 @@ unzip -q "$WEB_FILE" -d "$CONTEXT_DIR/ReelVault/web"
 cp "$REPO_ROOT/Dockerfile" "$CONTEXT_DIR/"
 
 echo "==> docker build"
-docker build -t "$TAG" "$CONTEXT_DIR"
+# DOCKER_BUILD_ARGS carries extra flags, e.g. a buildx layer cache in CI.
+read -r -a build_args <<<"${DOCKER_BUILD_ARGS:-}"
+docker build -t "$TAG" "${build_args[@]}" "$CONTEXT_DIR"
 
 echo
 echo "Done. Image built: ${TAG}"

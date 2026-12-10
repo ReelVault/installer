@@ -30,7 +30,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          filter: blob:none
+          persist-credentials: false
+
+      # The pinned ffmpeg builds and the packed bundles are reused between runs.
+      - name: Cache assembled artifacts
+        uses: actions/cache@v6
+        with:
+          path: dist/cache
+          key: ${{ runner.os }}-dist-cache-${{ hashFiles('scripts/assemble.sh') }}
+          restore-keys: ${{ runner.os }}-dist-cache-
 
       - name: Syntax check
         run: |
