@@ -27,6 +27,9 @@ services:
       # Extra allowed origins (VPN/Tailscale/public domains); LAN and localhost
       # are allowed by default:
       # APP_ALLOWED_ORIGINS: "https://reelvault.example.com"
+      # Optional GitHub token for update checks. Unauthenticated checks share a
+      # 60-request/hour budget per public IP; a token raises it to 5,000:
+      # GITHUB_TOKEN: ""
       APP_TRUSTED_PROXY_COUNT: "0"
 
     # Local build instead of the published image (needs both repos cloned
