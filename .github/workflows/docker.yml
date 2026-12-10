@@ -22,7 +22,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # The image is assembled from released artifacts; the layer cache keeps a
+      # re-run from rebuilding every layer.
+      - name: Set up Docker buildx
+        uses: docker/setup-buildx-action@v3
 
       - name: Resolve the latest component releases
         id: versions
@@ -39,6 +46,7 @@ jobs:
         env:
           SERVER: ${{ steps.versions.outputs.server }}
           WEB: ${{ steps.versions.outputs.web }}
+          DOCKER_BUILD_ARGS: --cache-from type=gha --cache-to type=gha,mode=max
         run: |
           ./scripts/build-docker.sh "$SERVER" "$WEB" --tag "ghcr.io/reelvault/server:${SERVER}-web${WEB}"
           docker tag "ghcr.io/reelvault/server:${SERVER}-web${WEB}" ghcr.io/reelvault/server:latest
